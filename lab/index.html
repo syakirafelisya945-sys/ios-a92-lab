@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>iOS Lab A92 — iPhone 11 vs OPPO A92</title>
+    <link rel="stylesheet" href="../shared/core.css" />
+    <link rel="stylesheet" href="./lab.css" />
+  </head>
+  <body>
+    <header class="lab-header">
+      <div class="lab-brand">
+        <span class="lab-logo">◐</span>
+        <div class="lab-brand-text">
+          <h1>iOS Lab A92</h1>
+          <p>Replika referensi iPhone 11 vs launcher asli OPPO A92</p>
+        </div>
+      </div>
+      <div class="lab-tools">
+        <div class="lab-segment" role="group" aria-label="Tampilan panel">
+          <button
+            type="button"
+            class="lab-seg on"
+            data-view="both"
+            data-testid="view-both"
+          >
+            Dua Panel
+          </button>
+          <button
+            type="button"
+            class="lab-seg"
+            data-view="iphone11"
+            data-testid="view-iphone"
+          >
+            iPhone 11
+          </button>
+          <button
+            type="button"
+            class="lab-seg"
+            data-view="a92"
+            data-testid="view-a92"
+          >
+            OPPO A92
+          </button>
+        </div>
+        <button
+          type="button"
+          class="lab-btn"
+          id="reload-lab"
+          data-testid="reload-lab"
+        >
+          ↻ Muat Ulang
+        </button>
+        <button
+          type="button"
+          class="lab-btn lab-btn-primary"
+          id="run-parity"
+          data-testid="run-parity"
+        >
+          ▶ Jalankan Parity Test
+        </button>
+      </div>
+    </header>
+
+    <section class="lab-note">
+      <span>
+        Panel kanan memakai kode launcher yang sama dengan APK (bridge native
+        saat dipasang di HP). Semua aset dibuat sendiri; ini replika bergaya
+        iOS, bukan iOS asli.
+      </span>
+      <span class="lab-badge" id="device-badge">web · mock bridge</span>
+    </section>
+
+    <main class="lab-stage" id="lab-stage">
+      <section class="panel panel-iphone11" data-panel="iphone11">
+        <div class="panel-head">
+          <div class="panel-title">
+            <strong>iPhone 11</strong>
+            <span>iOS 18 · 414×896 · Referensi</span>
+          </div>
+          <span class="panel-tag">REFERENCE</span>
+        </div>
+        <div class="panel-stage" id="stage-iphone11"></div>
+      </section>
+
+      <section class="panel panel-a92" data-panel="a92">
+        <div class="panel-head">
+          <div class="panel-title">
+            <strong>OPPO A92</strong>
+            <span>CPH2059 · 360×800 · Target</span>
+          </div>
+          <span class="panel-tag panel-tag-target">TARGET</span>
+        </div>
+        <div class="panel-stage" id="stage-a92"></div>
+      </section>
+    </main>
+
+    <section class="parity" id="parity" data-testid="parity">
+      <div class="parity-head">
+        <h2>Parity Harness</h2>
+        <span class="parity-summary" id="parity-summary">Belum dijalankan</span>
+      </div>
+      <div class="parity-body" id="parity-body">
+        <p class="parity-empty">
+          Klik <strong>Jalankan Parity Test</strong> untuk menjalankan skenario
+          yang sama di kedua panel dan membandingkan hasilnya.
+        </p>
+      </div>
+    </section>
+
+    <script type="module" src="./lab.js"></script>
+  </body>
+</html>

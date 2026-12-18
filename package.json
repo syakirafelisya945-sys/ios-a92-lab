@@ -1,0 +1,11 @@
+{
+  "name": "ios-a92-lab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node test.js && node test-dom.js"
+  },
+  "devDependencies": {
+    "happy-dom": "^21.0.4"
+  }
+}

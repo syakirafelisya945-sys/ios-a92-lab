@@ -1,0 +1,95 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Test web suite (logic + DOM)
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund
+          npm test
+
+      - name: Siapkan Android SDK (build-tools 29.0.3 + platforms android-29)
+        run: |
+          set -euo pipefail
+          SDK="$HOME/android-sdk"
+          mkdir -p "$SDK/cmdline-tools"
+          curl -fsSL -o "$RUNNER_TEMP/cmdline-tools.zip" \
+            https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          unzip -q "$RUNNER_TEMP/cmdline-tools.zip" -d "$SDK/cmdline-tools"
+          rm -rf "$SDK/cmdline-tools/latest"
+          mv "$SDK/cmdline-tools/cmdline-tools" "$SDK/cmdline-tools/latest"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" --install "build-tools;29.0.3" "platforms;android-29"
+          echo "BT=$SDK/build-tools/29.0.3" >> "$GITHUB_ENV"
+          echo "ANDROID_JAR=$SDK/platforms/android-29/android.jar" >> "$GITHUB_ENV"
+          "$SDK/build-tools/29.0.3/aapt2" version
+
+      - name: Build ios-a92.apk (aapt2, javac, d8, zipalign, apksigner)
+        run: |
+          set -euo pipefail
+          export PATH="$BT:$PATH"
+          rm -rf build android/assets
+          mkdir -p build/classes build/dex android/assets/web
+          cp -r shared android/assets/web/shared
+          cp android/web/index.html android/assets/web/index.html
+          cp android/web/main.js android/assets/web/main.js
+
+          "$BT/aapt2" compile --dir android/res -o build/res.zip
+          "$BT/aapt2" link -o build/base.apk \
+            -I "$ANDROID_JAR" \
+            --manifest android/AndroidManifest.xml \
+            --min-sdk-version 21 \
+            --target-sdk-version 29 \
+            -A android/assets \
+            build/res.zip
+
+          javac -source 1.8 -target 1.8 -encoding UTF-8 -Xlint:-options \
+            -bootclasspath "$ANDROID_JAR" \
+            -d build/classes \
+            android/src/com/akira/ioslauncher/*.java
+
+          "$BT/d8" --min-api 21 --lib "$ANDROID_JAR" \
+            --output build/dex \
+            build/classes/com/akira/ioslauncher/*.class
+          (cd build/dex && zip -q ../base.apk classes.dex)
+
+          "$BT/zipalign" -f -p 4 build/base.apk build/aligned.apk
+          keytool -genkeypair -keystore build/ioslab.keystore \
+            -storepass android -keypass android -alias ioslab \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=iOS Lab A92, O=Akira Squad, C=ID" -storetype PKCS12
+          "$BT/apksigner" sign --ks build/ioslab.keystore \
+            --ks-pass pass:android --key-pass pass:android --ks-key-alias ioslab \
+            --out ios-a92.apk build/aligned.apk
+          "$BT/apksigner" verify --verbose ios-a92.apk | head -6
+          "$BT/aapt" dump badging ios-a92.apk \
+            | grep -E "^(package|sdkVersion|targetSdkVersion|launchable-activity)" || true
+          ls -la ios-a92.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-a92-apk
+          path: ios-a92.apk
+          if-no-files-found: error
+          retention-days: 30
