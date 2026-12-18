@@ -51,7 +51,7 @@ termux-open ios-a92.apk     # atau: adb install -r ios-a92.apk
 
 Setelah terpasang, pilih **iOS Lab A92** sebagai launcher default (Settings → Apps → Default apps → Home app), atau buka sebagai aplikasi biasa.
 
-Karena APK ditandatangani ulang setiap build CI, update perlu uninstall dulu bila tanda tangannya berbeda.
+APK ditandatangani dengan kunci rilis tetap (`IOSLAB_KEYSTORE_B64` di GitHub Secrets, fallback generate acak bila secret kosong), jadi update berikutnya bisa dipasang menimpa tanpa uninstall. Build pertama (v1.0, `versionCode 1`) memakai kunci acak, sehingga v1.1 perlu uninstall sekali.
 
 ## Bridge native (`window.A92Native`)
 
